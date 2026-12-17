@@ -1,0 +1,43 @@
+# Alerts for Lifeboat. Each one is something a person should look at; none of them
+# fires because of a single slow night.
+groups:
+  - name: lifeboat
+    rules:
+      - alert: LifeboatNotReporting
+        expr: up{job="lifeboat"} == 0
+        for: 15m
+        annotations:
+          summary: "Lifeboat on {{ $labels.instance }} has not answered for 15 minutes"
+          description: "Is the PC off, or is `lifeboat metrics` not running?"
+
+      - alert: LifeboatBackupTooOld
+        # only jobs that are meant to run; a switched-off job is reported by Lifeboat itself
+        expr: (time() - lifeboat_job_last_success_timestamp_seconds) > 36 * 3600 and on(id) lifeboat_job_enabled == 1
+        for: 30m
+        annotations:
+          summary: "{{ $labels.backup }}: no good backup for {{ $value | humanizeDuration }}"
+
+      - alert: LifeboatBackupFailed
+        expr: lifeboat_job_last_run_result == 2
+        annotations:
+          summary: "{{ $labels.backup }}: the last backup failed"
+          description: "Open Lifeboat, Activity, to read why. The restore points from before are unchanged."
+
+      - alert: LifeboatJobAtRisk
+        expr: lifeboat_job_health == 3
+        for: 1h
+        annotations:
+          summary: "{{ $labels.backup }} is at risk"
+          description: "`lifeboat check` lists what is wrong."
+
+      - alert: LifeboatDamageFound
+        expr: lifeboat_job_last_check_ok == 0
+        annotations:
+          summary: "{{ $labels.backup }}: the last check found damaged backup data"
+          description: "The next backup stores the damaged files again. Check the disk the backups are on."
+
+      - alert: LifeboatPlaceAlmostFull
+        expr: lifeboat_place_free_bytes / lifeboat_place_size_bytes < 0.10
+        for: 1h
+        annotations:
+          summary: "{{ $labels.backup }}: less than 10 % free where the backups go"

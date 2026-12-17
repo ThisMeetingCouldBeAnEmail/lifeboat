@@ -1,0 +1,39 @@
+[package]
+name = "lifeboat-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Lifeboat backup engine: repositories, incremental backup, restore, integrity checks"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+rand = "0.8"
+flate2 = "1"
+zstd = "0.13"
+chacha20poly1305 = { version = "0.10", features = ["stream"] }
+argon2 = "0.5"
+walkdir = "2"
+glob = "0.3"
+tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_System_Console", "Win32_NetworkManagement_WNet"] }
+
+[dev-dependencies]
+libc.workspace = true
+tempfile = "3"
+walkdir = "2"
+sha2 = "0.10"
+hex = "0.4"
+flate2 = "1"
+serde_json = "1"
+chrono = "0.4"

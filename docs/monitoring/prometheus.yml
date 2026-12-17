@@ -1,0 +1,19 @@
+# Prometheus: read Lifeboat's numbers every minute.
+#
+# On the machine with Lifeboat, run `lifeboat metrics --listen ADDRESS` (see the
+# README). Backups change slowly, so once a minute is plenty.
+global:
+  scrape_interval: 1m
+  evaluation_interval: 1m
+
+rule_files:
+  - lifeboat-alerts.yml
+
+scrape_configs:
+  - job_name: lifeboat
+    static_configs:
+      # Prometheus in Docker reaches the host as host.docker.internal (see compose.yml).
+      # Running Prometheus on the same machine without Docker? Use 127.0.0.1:9437.
+      - targets: ["host.docker.internal:9437"]
+        labels:
+          computer: my-pc

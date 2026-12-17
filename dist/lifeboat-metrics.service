@@ -1,0 +1,18 @@
+# Serves Lifeboat's numbers to Prometheus while you are logged in.
+#
+#   cp dist/lifeboat-metrics.service ~/.config/systemd/user/
+#   systemctl --user enable --now lifeboat-metrics.service
+#
+# It listens on 127.0.0.1 only. For Prometheus in Docker, change the address to the
+# docker0 one (usually 172.17.0.1); never 0.0.0.0 unless a firewall guards the port.
+[Unit]
+Description=Lifeboat metrics for Prometheus
+
+[Service]
+ExecStart=%h/.local/bin/lifeboat metrics --listen 127.0.0.1:9437
+Restart=on-failure
+RestartSec=30
+Nice=10
+
+[Install]
+WantedBy=default.target

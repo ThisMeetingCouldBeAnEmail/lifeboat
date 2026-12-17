@@ -1,0 +1,37 @@
+# A complete example: Prometheus and Grafana in Docker, with the Lifeboat dashboard
+# and alerts already loaded.
+#
+#   docker compose up -d
+#   open http://localhost:3000  (user admin, password admin; Grafana asks for a new one)
+#
+# Lifeboat itself runs on the host, not in a container: start
+#   lifeboat metrics --listen 172.17.0.1:9437
+# so the containers can reach it (172.17.0.1 is the host on Docker's default network;
+# check yours with `ip -4 addr show docker0`).
+services:
+  prometheus:
+    image: prom/prometheus:v3.4.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1y"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./lifeboat-alerts.yml:/etc/prometheus/lifeboat-alerts.yml:ro
+      - prometheus:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:11.6.0
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/lifeboat-dashboard.json:/var/lib/grafana/dashboards/lifeboat.json:ro
+      - grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+volumes:
+  prometheus:
+  grafana:

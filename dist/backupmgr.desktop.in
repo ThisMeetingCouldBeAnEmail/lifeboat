@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BackupMgr
+Comment=Backups of this workstation (opens Lifeboat)
+Exec=@EXEC@
+Icon=@ICON@
+Categories=System;Utility;
+StartupWMClass=backupmgr-app

@@ -1,0 +1,10 @@
+[Unit]
+Description=Lifeboat: run scheduled administrator backups
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/lifeboat --system run-due
+Nice=10
+IOSchedulingClass=idle

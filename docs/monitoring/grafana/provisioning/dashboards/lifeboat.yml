@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Lifeboat
+    folder: Backups
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

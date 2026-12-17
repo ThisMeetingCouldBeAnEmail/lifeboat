@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lifeboat
+GenericName=Backup & Recovery
+Comment=Back up this PC and restore files or whole backups
+Exec=@EXEC@ %u
+MimeType=x-scheme-handler/backupmgr;
+Icon=@ICON@
+Categories=System;Utility;Archiving;
+Keywords=backup;restore;nas;smb;usb;recovery;restore point;integrity;
+StartupWMClass=backupmgr-app
+SingleMainWindow=true
